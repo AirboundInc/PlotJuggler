@@ -386,13 +386,18 @@ testable (`camera_near_far_test`, `camera_zoom_to_cursor_test`,
   new entries), measured in its own frame once its meshes have loaded (an unloaded mesh
   would measure as the placeholder cube; each load's watcher drains it, so the call that
   starts a load never sees it land). The loads use the replay's mesh keys, so the real
-  entity reuses them; nothing is folded, so the playhead can be anywhere.
+  entity reuses them; a key the replay already loaded (perhaps from a later message that
+  swapped the source) is measured as it is, never reloaded. Nothing is folded, so the
+  playhead can be anywhere.
   `SceneViewWidget::focusOnFrameBounds` then centres the orbit on the box, placing the
   frame at the playhead or, before its path resolves, at
   `TransformBuffer::earliestCommonTime` (the first time every edge up to the fixed frame
   has a sample, single-sample edges included),
   with radius 2.5x the box diagonal (and the diagonal as the top-down camera's
-  half-height, which it frames by instead); the dock then follows that frame (seeding at
+  half-height, which it frames by instead; both divided by the aspect ratio in a portrait
+  view, whose width is the tighter fit; the top-down pivot, which adopting a state
+  flattens to the ground, is lifted back to the model so an airborne one stays below the
+  eye, and with no scene extent its far plane reaches z = 0); the dock then follows that frame (seeding at
   first appearance keeps the camera on it). Retried on the layer's (queued)
   `repaintRequested` and on TF readiness; dropped when any follow frame is chosen
   first (None included) or a layout is restored, when the layer goes away, or the model's frame is the fixed frame (a static model:
@@ -416,8 +421,9 @@ testable (`camera_near_far_test`, `camera_zoom_to_cursor_test`,
   over geometry it calls `ICamera::zoomToSurface(ticks, surface, ...)`, a homothety about
   the picked point (`OrbitCamera::zoomAbout`, shared with `zoomToCursor`), so a model
   above the ground is closed in on instead of flown past towards the z=0 / focal-plane
-  anchor `zoomToCursor` uses. An inward tick that would bring the picked point within
-  twice the near plane is undone: the near plane is held up by the scene's extent (depth
+  anchor `zoomToCursor` uses. An inward tick that would bring the picked point's view
+  depth (along the view axis, so off-axis points under a wide field of view count)
+  within twice the near plane is undone: the near plane is held up by the scene's extent (depth
   ratio cap), not just the radius, so the radius floor alone let the model clip. Over
   background it keeps `zoomToCursor`. `XYOrbitCamera`
   (ground lock), Fly and TopDown ignore the surface.

@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -274,9 +275,19 @@ class Scene3DDockWidget : public SceneDockWidget {
   // drop them, forget the frames the dataset contributed, and unbind so the new topic
   // rebinds the dock to its own dataset.
   // TF trails are kept: they follow frames by name, so they carry over to the new
-  // tree. Returns false (binding untouched) while a render layer or pose trail of the bound
-  // dataset remains — mixing its frames with another tree would be wrong.
-  bool releaseBindingHeldOnlyByConfigTopics();
+  // tree. Returns nullopt (binding untouched) while a render layer or pose trail of the
+  // bound dataset remains — mixing its frames with another tree would be wrong. Otherwise
+  // returns what it dropped, for restoreReleasedBinding should the new topic be rejected.
+  struct ReleasedBinding {
+    std::shared_ptr<pj::scene3d::TransformBuffer> tf_buffer;
+    DatasetId dataset_id = 0;
+    std::vector<uint32_t> config_topics;
+    std::vector<std::string> fallback_frames;
+  };
+  std::optional<ReleasedBinding> releaseBindingHeldOnlyByConfigTopics();
+  // Undo releaseBindingHeldOnlyByConfigTopics after the topic it made way for failed to
+  // add: rebinds the old dataset's buffer and TF config, dropping whatever that add bound.
+  void restoreReleasedBinding(ReleasedBinding released);
   // Connect to SessionManager::samplesIngested so streamed FrameTransform
   // messages are accumulated into the dataset's TF buffer live (file load uses
   // the bulk ingest instead). Re-callable: drops any prior connection first.

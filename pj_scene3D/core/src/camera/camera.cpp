@@ -238,11 +238,14 @@ void OrbitCamera::zoomToSurface(
   }
   // The radius floor alone lets the eye pass the surface's near plane, which the scene's
   // extent can hold well above it: stop while the surface is still clearly in front.
+  // Compared along the view axis, not by distance: an off-axis point under a wide field
+  // of view reaches the near plane while still well away from the eye.
   constexpr float kNearMargin = 2.0f;
   float near_plane = 0.0f;
   float far_plane = 0.0f;
   adaptiveNearFar(state_.radius, sceneReach(scene_bounds_, state_.focal), near_plane, far_plane);
-  if (glm::length(position() - surface) < kNearMargin * near_plane) {
+  const glm::vec3 forward = -sphericalDir(state_.azimuth, state_.elevation);
+  if (glm::dot(surface - position(), forward) < kNearMargin * near_plane) {
     state_ = before;
   }
 }
@@ -428,7 +431,10 @@ glm::mat4 TopDownOrthoCamera::projMatrix(float aspect) const {
   // far reaches the lowest scene point below the eye (scene-aware), degrading to
   // the old ~3*base value for a flat scene. lowest_z is bounds.min.z clamped to
   // the focal so an above-focal scene still gets the +0.5*base flat-scene margin.
-  const float lowest_z = scene_bounds_.valid ? std::min(scene_bounds_.min.z, state_.focal.z) : state_.focal.z;
+  // With no scene extent, the ground plane (z = 0) is the floor: a pivot lifted to an
+  // airborne model must not far-clip the ground under it.
+  const float lowest_z = scene_bounds_.valid ? std::min(scene_bounds_.min.z, state_.focal.z)
+                                             : std::min(0.0f, state_.focal.z);
   const float far_plane = eye_height + (state_.focal.z - lowest_z) + 0.5f * base;
   const float half_w = state_.ortho_scale * aspect;
   return glm::ortho(-half_w, half_w, -state_.ortho_scale, state_.ortho_scale, near_plane, far_plane);

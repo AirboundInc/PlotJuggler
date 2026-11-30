@@ -1402,12 +1402,13 @@ bool SceneViewWidget::rebuildAllModelMaterialBindings(QRhi* owner) {
   return true;
 }
 
-bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu) {
+bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu,
+                                          const std::unordered_set<std::string>& textured_meshes) {
   if (owner == nullptr || layer == nullptr || model_white_texture_ == nullptr || model_sampler_ == nullptr ||
       uniform_buffer_ == nullptr || model_uniform_buffer_ == nullptr) {
     return false;
   }
-  if (gpu.uploaded_revision == layer->modelRevision()) {
+  if (gpu.uploaded_revision == layer->modelRevision() && gpu.textured_meshes == textured_meshes) {
     return true;
   }
   releaseModelLayerGpu(gpu);
@@ -1421,6 +1422,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     }
     ModelMeshGpu mesh;
     mesh.source = source;
+    const bool textured = textured_meshes.contains(key);
     const std::uint64_t vertex_bytes = source->vertices.size() * sizeof(pj::scene3d::Vertex);
     const std::uint64_t index_bytes = source->indices.size() * sizeof(std::uint32_t);
     if (vertex_bytes > std::numeric_limits<quint32>::max() || index_bytes > std::numeric_limits<quint32>::max()) {
@@ -1478,7 +1480,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     std::uint64_t remaining_texture_pixels = kBrowserMaxModelTexturePixelsPerMesh;
     std::uint64_t candidate_layer_texture_pixels = remaining_layer_texture_pixels;
     for (const SubMesh& submesh : source->submeshes) {
-      if (submesh.material == nullptr) {
+      if (!textured || submesh.material == nullptr) {
         continue;
       }
       const auto textures = modelTextureSources(*submesh.material);
@@ -1549,7 +1551,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
         const TextureSource* texture = textures[slot];
         ModelTextureGpu& texture_gpu = material_gpu.textures[slot];
         texture_gpu.texture = model_white_texture_;
-        if (texture == nullptr || texture->empty()) {
+        if (!textured || texture == nullptr || texture->empty()) {
           continue;
         }
         texture_gpu.present = true;
@@ -1588,6 +1590,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     gpu.meshes.emplace(key, std::move(mesh));
   }
   gpu.uploaded_revision = layer->modelRevision();
+  gpu.textured_meshes = textured_meshes;
   return true;
 }
 
@@ -2871,7 +2874,13 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
   for (const PreparedModelLayer& prepared : prepared_models) {
     WasmModelRenderable* layer = prepared.layer;
     ModelLayerGpu& gpu = model_layer_gpu_[layer];
-    if (!ensureModelLayerGpu(current_rhi, layer, gpu)) {
+    std::unordered_set<std::string> textured_meshes;
+    for (const PreparedModelCall& call : prepared.color_calls) {
+      if (!call.replace_materials) {
+        textured_meshes.insert(call.mesh_key);
+      }
+    }
+    if (!ensureModelLayerGpu(current_rhi, layer, gpu, textured_meshes)) {
       continue;
     }
     ModelLayerDraw layer_draw;

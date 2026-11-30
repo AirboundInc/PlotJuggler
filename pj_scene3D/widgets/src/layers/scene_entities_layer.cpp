@@ -422,7 +422,12 @@ std::optional<Scene3DLayer::ModelFocus> SceneEntitiesLayer::modelFocus() {
     }
   }
   for (std::size_t i = 0; i < focus_entity_->models.size(); ++i) {
-    startMeshLoadIfNeeded(meshKey(topic_id_, focus_entity_->id, i), focus_entity_->models[i]);
+    // Playback owns a key it already loaded (perhaps a later message's source): measure
+    // that mesh rather than load the first message's over it.
+    const std::string key = meshKey(topic_id_, focus_entity_->id, i);
+    if (mesh_loads_->find(key) == nullptr) {
+      startMeshLoadIfNeeded(key, focus_entity_->models[i]);
+    }
   }
   // No pollMeshLoads() here: each load's watcher drains it and emits repaintRequested,
   // which retries the focus, so a load never lands inside the call that started it.

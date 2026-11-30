@@ -1382,6 +1382,36 @@ TEST(Scene3DDockPersistence, RejectedTopicFromSecondDatasetKeepsTransformBinding
   EXPECT_FALSE(state.firstChildElement(u"config_topic"_s).isNull()) << "A's TF config must survive the rejection";
 }
 
+// A topic that passes the acceptance checks can still fail to attach (an occupancy grid
+// with no parser): the dock must get back the binding it released for it.
+TEST(Scene3DDockPersistence, TopicFailingToAttachRestoresTheReleasedBinding) {
+  PJ::SessionManager session;
+  pj::scene3d::TransformService transform_service(session);
+  const DatasetTopic a = registerTfDataset(session, "a.dat", "/tf_a");
+  auto b_or = session.dataEngine().createDataset(PJ::DatasetDescriptor{.source_name = "b.dat", .time_domain_id = 0});
+  ASSERT_TRUE(b_or.has_value());
+  const auto grid_or = session.objectStore().registerTopic(
+      PJ::ObjectTopicDescriptor{
+          .dataset_id = *b_or,
+          .topic_name = "/map",
+          .metadata_json = R"({"builtin_object_type":"kOccupancyGrid"})",
+      });
+  ASSERT_TRUE(grid_or.has_value());
+  ASSERT_TRUE(session.objectStore().pushOwned(*grid_or, 100, std::vector<uint8_t>{0x01}).has_value());
+
+  PJ::Scene3DDockWidget dock;
+  dock.setSessionManager(&session);
+  dock.setTransformService(&transform_service);
+  ASSERT_TRUE(dock.addTopic(a.topic_id, PJ::sdk::BuiltinObjectType::kFrameTransforms, u"tf_a"_s));
+
+  EXPECT_FALSE(dock.addTopic(*grid_or, PJ::sdk::BuiltinObjectType::kOccupancyGrid, u"map"_s));
+  EXPECT_EQ(dock.boundDatasetIdForTest(), a.dataset_id);
+  EXPECT_TRUE(dock.hasTransformBufferForTest());
+  QDomDocument state_doc;
+  const QDomElement state = dock.xmlSaveState(state_doc);
+  EXPECT_FALSE(state.firstChildElement(u"config_topic"_s).isNull()) << "A's TF config must survive the failed attach";
+}
+
 TEST(Scene3DDockPersistence, PoseTrailKeepsDockOnItsDataset) {
   PJ::SessionManager session;
   pj::scene3d::TransformService transform_service(session);

@@ -17,6 +17,7 @@
 #include <QDomElement>
 #include <QString>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -252,6 +253,61 @@ TEST(Scene3DFollow, FocusOnFrameBoundsFitsTopDownView) {
   EXPECT_NEAR(state.focal.x, 3.0f, 1e-3f);
   EXPECT_NEAR(state.focal.y, 4.0f, 1e-3f);
   EXPECT_GE(state.ortho_scale, 50.0f) << "the ortho half-height must cover the frame's bounds";
+}
+
+// A portrait view is narrower than it is tall: both cameras fit the model to its width.
+TEST(Scene3DFollow, FocusOnFrameBoundsFitsAPortraitView) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {0.0, 0.0, 0.0});
+  const pj::scene3d::AABB bounds{.min = {-50.0f, -50.0f, -1.0f}, .max = {50.0f, 50.0f, 1.0f}, .valid = true};
+  constexpr float kPortraitAspect = 320.0f / 1280.0f;
+
+  for (const auto model : {SceneViewWidget::CameraModel::kOrbit, SceneViewWidget::CameraModel::kTopDownOrtho}) {
+    SceneViewWidget view;
+    view.resize(320, 1280);
+    view.setTransformBuffer(buf);
+    view.setFixedFrame("world");
+    view.setCameraModel(model);
+    view.setTrackerTime(at(100));
+    ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+
+    const glm::mat4 view_proj = view.camera().projMatrix(kPortraitAspect) * view.camera().viewMatrix();
+    for (const float x : {-50.0f, 50.0f}) {
+      for (const float y : {-50.0f, 50.0f}) {
+        const glm::vec4 clip = view_proj * glm::vec4(x, y, 0.0f, 1.0f);
+        EXPECT_LE(std::abs(clip.x / clip.w), 1.0f) << "camera " << static_cast<int>(model) << " crops the model";
+        EXPECT_LE(std::abs(clip.y / clip.w), 1.0f) << "camera " << static_cast<int>(model) << " crops the model";
+      }
+    }
+  }
+}
+
+// A model flying above the ground stays in the top-down view with no scene extent to lift
+// the eye, and the ground under it stays inside the clip range.
+TEST(Scene3DFollow, FocusOnFrameBoundsKeepsAnAirborneModelInTopDownView) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {3.0, 4.0, 100.0});
+
+  SceneViewWidget view;
+  view.setTransformBuffer(buf);
+  view.setFixedFrame("world");
+  view.setCameraModel(SceneViewWidget::CameraModel::kTopDownOrtho);
+  view.setTrackerTime(at(100));
+  const pj::scene3d::AABB bounds{.min = {-1.0f, -1.0f, -1.0f}, .max = {1.0f, 1.0f, 1.0f}, .valid = true};
+  ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+
+  const glm::mat4 view_proj = view.camera().projMatrix(1.0f) * view.camera().viewMatrix();
+  const auto ndc = [&](const glm::vec3& p) {
+    const glm::vec4 clip = view_proj * glm::vec4(p, 1.0f);
+    return glm::vec3(clip) / clip.w;
+  };
+  for (const glm::vec3& corner : {glm::vec3{2.0f, 3.0f, 101.0f}, glm::vec3{4.0f, 5.0f, 99.0f}}) {
+    const glm::vec3 p = ndc(corner);
+    EXPECT_LE(std::abs(p.x), 1.0f);
+    EXPECT_LE(std::abs(p.y), 1.0f);
+    EXPECT_LE(std::abs(p.z), 1.0f) << "the model is outside the clip range";
+  }
+  EXPECT_LE(std::abs(ndc(glm::vec3{3.0f, 4.0f, 0.0f}).z), 1.0f) << "the ground under the model is far-clipped";
 }
 
 // --- View: a new TF buffer (another log) re-seeds follow instead of jumping by the

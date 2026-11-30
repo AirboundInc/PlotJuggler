@@ -350,14 +350,26 @@ bool SceneViewWidget::focusOnFrameBounds(const std::string& frame, const AABB& f
   // tiny or flat model from putting the eye inside it.
   constexpr float kRadiusPerSize = 2.5F;
   constexpr float kMinRadius = 1.0F;
+  // Both fits are sized against the view's height; a portrait view's narrower width
+  // bounds them instead, so widen them by the same factor.
+  const float narrow = (width() > 0 && height() > 0)
+                           ? std::min(1.0F, static_cast<float>(width()) / static_cast<float>(height()))
+                           : 1.0F;
   const CameraState before = camera_->state();
   CameraState focused = before;
   focused.focal = glm::vec3(center);
-  focused.radius = std::max(size * kRadiusPerSize, kMinRadius);
+  focused.radius = std::max(size * kRadiusPerSize, kMinRadius) / narrow;
   // The top-down camera frames by its half-height instead of the radius: the whole
-  // diagonal as the half-height fits the model at any heading and usual aspect.
-  focused.ortho_scale = std::max(size, kMinRadius);
+  // diagonal as the half-height fits the model at any heading.
+  focused.ortho_scale = std::max(size, kMinRadius) / narrow;
   camera_->adoptState(focused);
+  // The top-down camera flattens an adopted pivot to the ground, which leaves a model in
+  // the air above its eye: lift the pivot back to the model, as recentring on a followed
+  // frame does.
+  const glm::vec3 lift = glm::vec3(center) - camera_->state().focal;
+  if (lift != glm::vec3(0.0f)) {
+    camera_->followShift(lift);
+  }
   update();
   if (!cameraStatesEqual(before, camera_->state())) {
     emit presentationChanged();

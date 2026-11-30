@@ -647,18 +647,31 @@ bool Scene3DDockWidget::addTopicImpl(
   }
   // Only once the topic is known to be accepted: releasing the binding drops the current
   // dataset's TF configuration, which a rejected topic must not cost the dock.
-  bool switched_dataset = false;
+  std::optional<ReleasedBinding> released;
   if (!isLocalLayerId(topic_id) && dataset_id_ != 0) {
     const DatasetId incoming_dataset = sessionManager()->objectStore().descriptor(topic_id).dataset_id;
     if (incoming_dataset != 0 && incoming_dataset != dataset_id_) {
-      if (!releaseBindingHeldOnlyByConfigTopics()) {
+      released = releaseBindingHeldOnlyByConfigTopics();
+      if (!released.has_value()) {
         return false;
       }
-      switched_dataset = true;
     }
   }
+  const bool switched_dataset = released.has_value();
 
   const bool accepted = SceneDockWidget::addTopic(topic_id, object_type, title);
+  if (!accepted) {
+    // The layer factory records and binds the topic's dataset before attach can still
+    // reject it: forget that, and put back what the dock had.
+    if (layerFor(topic_id) == nullptr && !config_topics_.contains(topic_id.id)) {
+      scene_topic_datasets_.erase(topic_id.id);
+    }
+    if (released.has_value()) {
+      restoreReleasedBinding(std::move(*released));
+    } else {
+      resetTransformBindingIfDatasetGone();
+    }
+  }
   if (accepted) {
     setWindowTitle(title.isEmpty() ? tr("3D View") : tr("3D View - %1").arg(title));
     if (switched_dataset) {
@@ -1044,10 +1057,10 @@ void Scene3DDockWidget::prepareTransformBufferForTopic(ObjectTopicId topic_id) {
   pushTransformBufferToTrailLayers();
 }
 
-bool Scene3DDockWidget::releaseBindingHeldOnlyByConfigTopics() {
+std::optional<Scene3DDockWidget::ReleasedBinding> Scene3DDockWidget::releaseBindingHeldOnlyByConfigTopics() {
   for (const auto& [topic, dataset] : scene_topic_datasets_) {
     if (dataset == dataset_id_ && !config_topics_.contains(topic)) {
-      return false;  // a render layer of the bound dataset is still in the dock
+      return std::nullopt;  // a render layer of the bound dataset is still in the dock
     }
   }
   // Pose trails have a local id, so scene_topic_datasets_ does not see their source topic.
@@ -1056,12 +1069,14 @@ bool Scene3DDockWidget::releaseBindingHeldOnlyByConfigTopics() {
     const auto* trail = dynamic_cast<const pj::scene3d::TrailLayer*>(layerFor(info.topic_id));
     if (trail != nullptr && trail->source().kind == pj::scene3d::TrailSource::Kind::kPoseTopic &&
         store.descriptor(trail->source().topic).dataset_id == dataset_id_) {
-      return false;  // a pose trail of the bound dataset is still in the dock
+      return std::nullopt;  // a pose trail of the bound dataset is still in the dock
     }
   }
+  ReleasedBinding released{.tf_buffer = tf_buffer_, .dataset_id = dataset_id_, .fallback_frames = fallback_frames_};
   for (auto it = config_topics_.begin(); it != config_topics_.end();) {
     if (const auto mapped = scene_topic_datasets_.find(*it);
         mapped != scene_topic_datasets_.end() && mapped->second == dataset_id_) {
+      released.config_topics.push_back(*it);
       scene_topic_datasets_.erase(mapped);
       it = config_topics_.erase(it);
     } else {
@@ -1088,7 +1103,21 @@ bool Scene3DDockWidget::releaseBindingHeldOnlyByConfigTopics() {
     }
   }
   pushTransformBufferToTrailLayers();  // the new topic's bind pushes the new buffer
-  return true;
+  return released;
+}
+
+void Scene3DDockWidget::restoreReleasedBinding(ReleasedBinding released) {
+  tf_buffer_ = std::move(released.tf_buffer);
+  dataset_id_ = released.dataset_id;
+  for (const uint32_t topic : released.config_topics) {
+    config_topics_.insert(topic);
+    scene_topic_datasets_[topic] = dataset_id_;
+  }
+  fallback_frames_ = std::move(released.fallback_frames);
+  if (view_ != nullptr) {
+    view_->setTransformBuffer(tf_buffer_);  // re-enumerates the frames, refilling available_frames_
+  }
+  pushTransformBufferToTrailLayers();
 }
 
 void Scene3DDockWidget::resetTransformBindingIfDatasetGone() {

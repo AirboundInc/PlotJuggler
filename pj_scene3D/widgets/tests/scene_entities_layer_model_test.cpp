@@ -997,6 +997,37 @@ TEST(SceneEntitiesLayerModelTest, ModelFocusScansEntriesArrivingAfterEviction) {
   EXPECT_TRUE(focus.has_value()) << "the model entry that replaced the markers was never scanned";
 }
 
+// A later message that swaps the model's source under the same entity id and index owns the
+// mesh playback shows: measuring the first message's model must not load over it.
+TEST(SceneEntitiesLayerModelTest, ModelFocusKeepsTheMeshPlaybackLoaded) {
+  isolateSettings();
+  PJ::SessionManager session;
+  const PJ::ObjectTopicId topic_id = registerTopic(session);
+  registerParser(session, topic_id);
+  const QString fixture = QString(PJ_SCENE3D_FIXTURES_DIR) + u"/meshes/cube.stl"_s;
+  const QString missing = QString(PJ_SCENE3D_FIXTURES_DIR) + u"/meshes/missing_model.stl"_s;
+  pushSceneEntities(session, topic_id, 10,
+                    batchWithEntities({makeUrlEntity(
+                        "vehicle", 10, QUrl::fromLocalFile(fixture).toString().toStdString(), "model/stl")}));
+  pushSceneEntities(session, topic_id, 20,
+                    batchWithEntities({makeUrlEntity(
+                        "vehicle", 20, QUrl::fromLocalFile(missing).toString().toStdString(), "model/stl")}));
+
+  pj::scene3d::SceneEntitiesLayer layer(topic_id, u"/scene_entities"_s);
+  ASSERT_TRUE(layer.attach(makeContext(session)));
+  layer.setTrackerTime(PJ::fromRaw(20));
+  QElapsedTimer timer;
+  timer.start();
+  while (!layer.remoteFetchNotice().contains(u"missing_model"_s) && timer.elapsed() < 5000) {
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+  }
+  ASSERT_TRUE(layer.remoteFetchNotice().contains(u"missing_model"_s)) << "playback never tried the second source";
+
+  (void)layer.modelFocus();
+  EXPECT_TRUE(layer.remoteFetchNotice().contains(u"missing_model"_s))
+      << "measuring the first message's model replaced the mesh playback loaded";
+}
+
 // modelFocus() measures the topic's first model in its own frame, whatever the playhead,
 // once the mesh has loaded; until then (and for a stub that fails to import) it has no answer.
 TEST(SceneEntitiesLayerModelTest, ModelFocusMeasuresFirstModelInItsFrame) {

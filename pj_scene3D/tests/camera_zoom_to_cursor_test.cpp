@@ -383,6 +383,28 @@ float nearPlane(const OrbitCamera& cam) {
   return proj[3][2] / (proj[2][2] - 1.0f);
 }
 
+// A surface point near a corner of a wide view reaches the near plane while still well
+// away from the eye: the zoom must stop by its view depth, not its distance.
+TEST(ZoomToCursor, OffAxisSurfaceUnderAWideViewStaysInFrontOfTheNearPlane) {
+  constexpr int kWideW = 1600;
+  constexpr int kWideH = 900;
+  constexpr float kWideAspect = static_cast<float>(kWideW) / static_cast<float>(kWideH);
+  OrbitCamera cam = makeHoveringModelCamera(40.0f);
+  CameraState wide = cam.state();
+  wide.fov_y = glm::radians(90.0f);
+  cam.adoptState(wide);
+  const glm::vec2 corner{8.0f, 8.0f};
+  const Ray ray = unprojectRay(corner, kWideW, kWideH, cam.viewMatrix(), cam.projMatrix(kWideAspect));
+  const glm::vec3 surface = cam.position() + 40.0f * glm::normalize(ray.dir);
+  for (int tick = 0; tick < 120; ++tick) {
+    cam.zoomToSurface(1.0f, surface, corner, kWideW, kWideH);
+    const glm::mat4 proj = cam.projMatrix(kWideAspect);
+    const float near_plane = proj[3][2] / (proj[2][2] - 1.0f);
+    const float depth = -(cam.viewMatrix() * glm::vec4(surface, 1.0f)).z;
+    ASSERT_GT(depth, near_plane) << "surface clipped at tick " << tick;
+  }
+}
+
 // Orbiting about a model point moves the orbit centre onto it, so a far-off focal (left behind
 // the model by earlier zooms) doesn't stay the centre of later rotations and zooms.
 TEST(RotateAbout, RecentresTheOrbitOnThePivot) {
