@@ -483,6 +483,9 @@ class SceneViewWidget : public QRhiWidget {
   struct ModelLayerGpu {
     std::unordered_map<std::string, ModelMeshGpu> meshes;
     std::uint64_t uploaded_revision = ~std::uint64_t{0};
+    // Meshes uploaded with their own material textures; every other mesh got the white
+    // texture in each slot, since only replace_materials draws use it.
+    std::unordered_set<std::string> textured_meshes;
   };
 
   void applyFollow();
@@ -503,7 +506,11 @@ class SceneViewWidget : public QRhiWidget {
   [[nodiscard]] QString voxelGpuRejection(QRhi* owner, const WasmVoxelGridLayer* layer);
   void releaseVoxelLayerGpu(VoxelLayerGpu& gpu);
   void releaseMarkerMeshGpu(MarkerMeshGpu& gpu);
-  bool ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu);
+  // Uploads the layer's meshes once per model revision and per textured_meshes set: only
+  // the meshes in it have their textures decoded, budget-checked and uploaded, so a
+  // texture only a recoloured draw would use cannot fail the whole layer.
+  bool ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu,
+                           const std::unordered_set<std::string>& textured_meshes);
   QRhiShaderResourceBindings* createModelMaterialBindings(QRhi* owner, const ModelMaterialGpu& material);
   bool rebuildModelMaterialBindings(QRhi* owner, ModelMaterialGpu& material);
   bool rebuildAllModelMaterialBindings(QRhi* owner);

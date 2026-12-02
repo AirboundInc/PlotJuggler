@@ -523,6 +523,8 @@ void SceneViewWidget::setTransformBuffer(std::shared_ptr<TransformBuffer> tf) {
     return;
   }
   tf_ = std::move(tf);
+  // The followed frame's last origin belongs to the old buffer: re-seed from the new one.
+  follow_seeded_ = false;
   last_frames_revision_ = ~uint64_t{0};
   refreshAvailableFrames();
   update();
@@ -669,7 +671,8 @@ void SceneViewWidget::applyFollow() {
   }
   const auto transform = tf_->tryLookupTransform(fixed, follow_frame_, render_time_);
   if (!transform) {
-    follow_seeded_ = false;
+    // Hold through a lookup gap but keep the last known origin, so the camera
+    // stays locked on the frame when it reappears (mirrors the desktop view).
     return;
   }
   if (!follow_seeded_) {
@@ -1399,12 +1402,13 @@ bool SceneViewWidget::rebuildAllModelMaterialBindings(QRhi* owner) {
   return true;
 }
 
-bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu) {
+bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* layer, ModelLayerGpu& gpu,
+                                          const std::unordered_set<std::string>& textured_meshes) {
   if (owner == nullptr || layer == nullptr || model_white_texture_ == nullptr || model_sampler_ == nullptr ||
       uniform_buffer_ == nullptr || model_uniform_buffer_ == nullptr) {
     return false;
   }
-  if (gpu.uploaded_revision == layer->modelRevision()) {
+  if (gpu.uploaded_revision == layer->modelRevision() && gpu.textured_meshes == textured_meshes) {
     return true;
   }
   releaseModelLayerGpu(gpu);
@@ -1418,6 +1422,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     }
     ModelMeshGpu mesh;
     mesh.source = source;
+    const bool textured = textured_meshes.contains(key);
     const std::uint64_t vertex_bytes = source->vertices.size() * sizeof(pj::scene3d::Vertex);
     const std::uint64_t index_bytes = source->indices.size() * sizeof(std::uint32_t);
     if (vertex_bytes > std::numeric_limits<quint32>::max() || index_bytes > std::numeric_limits<quint32>::max()) {
@@ -1475,7 +1480,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     std::uint64_t remaining_texture_pixels = kBrowserMaxModelTexturePixelsPerMesh;
     std::uint64_t candidate_layer_texture_pixels = remaining_layer_texture_pixels;
     for (const SubMesh& submesh : source->submeshes) {
-      if (submesh.material == nullptr) {
+      if (!textured || submesh.material == nullptr) {
         continue;
       }
       const auto textures = modelTextureSources(*submesh.material);
@@ -1546,7 +1551,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
         const TextureSource* texture = textures[slot];
         ModelTextureGpu& texture_gpu = material_gpu.textures[slot];
         texture_gpu.texture = model_white_texture_;
-        if (texture == nullptr || texture->empty()) {
+        if (!textured || texture == nullptr || texture->empty()) {
           continue;
         }
         texture_gpu.present = true;
@@ -1585,6 +1590,7 @@ bool SceneViewWidget::ensureModelLayerGpu(QRhi* owner, WasmModelRenderable* laye
     gpu.meshes.emplace(key, std::move(mesh));
   }
   gpu.uploaded_revision = layer->modelRevision();
+  gpu.textured_meshes = textured_meshes;
   return true;
 }
 
@@ -2476,6 +2482,7 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
     glm::vec4 override_color{1.0F};
     bool use_material = true;
     WasmModelDrawGroup group = WasmModelDrawGroup::kIndependent;
+    bool replace_materials = false;  // WasmModelDrawCall::replace_materials
   };
   struct PreparedModelLayer {
     WasmModelRenderable* layer = nullptr;
@@ -2554,7 +2561,8 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
       }
       const AABB draw_bounds = transformedModelBounds(bounds->second, fixed_from_model);
       const PreparedModelCall call{draw.mesh_key,       mesh->second,      fixed_from_model,
-                                   draw.override_color, draw.use_material, draw.group};
+                                   draw.override_color, draw.use_material, draw.group,
+                                   draw.replace_materials};
       if (color_requested) {
         layer_bounds = unionAABB(layer_bounds, draw_bounds);
         prepared.color_calls.push_back(call);
@@ -2866,7 +2874,13 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
   for (const PreparedModelLayer& prepared : prepared_models) {
     WasmModelRenderable* layer = prepared.layer;
     ModelLayerGpu& gpu = model_layer_gpu_[layer];
-    if (!ensureModelLayerGpu(current_rhi, layer, gpu)) {
+    std::unordered_set<std::string> textured_meshes;
+    for (const PreparedModelCall& call : prepared.color_calls) {
+      if (!call.replace_materials) {
+        textured_meshes.insert(call.mesh_key);
+      }
+    }
+    if (!ensureModelLayerGpu(current_rhi, layer, gpu, textured_meshes)) {
       continue;
     }
     ModelLayerDraw layer_draw;
@@ -2888,7 +2902,8 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
           continue;
         }
         const Material fallback;
-        const Material& material = submesh.material != nullptr ? *submesh.material : fallback;
+        const Material& material =
+            submesh.material != nullptr && !call.replace_materials ? *submesh.material : fallback;
         ModelMaterialGpu& material_gpu = mesh.materials[index];
         const bool pbr_active = materialUsesPbrPath(material);
         bool use_material = call.use_material;
@@ -2907,7 +2922,8 @@ void SceneViewWidget::render(QRhiCommandBuffer* command_buffer) {
           opacity *= shading_params_.collision_opacity;
         }
         tint.a *= opacity;
-        const bool use_texture = material_gpu.textures[kBaseColorSlot].present && (pbr_active || use_material);
+        const bool use_texture = !call.replace_materials && material_gpu.textures[kBaseColorSlot].present &&
+                                 (pbr_active || use_material);
         float alpha_mode = 0.0F;
         if ((pbr_active || use_material) && material.alpha_mode == AlphaMode::kMask) {
           alpha_mode = 1.0F;

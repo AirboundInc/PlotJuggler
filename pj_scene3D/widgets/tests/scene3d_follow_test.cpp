@@ -17,6 +17,7 @@
 #include <QDomElement>
 #include <QString>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -188,6 +189,31 @@ TEST(Scene3DFollow, HoldsThroughLookupGapThenResumes) {
   EXPECT_NEAR(view.camera().state().focal.x - focal_initial.x, 3.0f, 1e-4f) << "tracks again after re-seeding";
 }
 
+// --- View: scrubbing from a followed pose to before the frame's first sample and
+//     back to a later pose keeps the camera locked on the frame: on reappearing it
+//     catches up by the frame's whole motion instead of staying where the gap left
+//     it (which loses the target when it reappears far away). ---
+TEST(Scene3DFollow, StaysLockedOnAcrossLookupGap) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {0.0, 0.0, 0.0});
+  setEdge(*buf, "world", "robot", 200, {3.0, 0.0, 0.0});
+  setEdge(*buf, "world", "robot", 300, {10.0, 0.0, 0.0});
+
+  SceneViewWidget view;
+  const glm::vec3 focal_initial = view.camera().state().focal;
+  view.setTransformBuffer(buf);
+  view.setFixedFrame("world");
+  view.setFollowFrame("robot");
+  view.setTrackerTime(at(100));  // seed at (0,0,0)
+  view.setTrackerTime(at(200));  // +3
+  view.setTrackerTime(at(50));   // before the first sample: hold
+  EXPECT_NEAR(view.camera().state().focal.x - focal_initial.x, 3.0f, 1e-4f) << "gap must hold the camera";
+
+  view.setTrackerTime(at(300));  // reappears at (10,0,0)
+  EXPECT_NEAR(view.camera().state().focal.x - focal_initial.x, 10.0f, 1e-4f)
+      << "camera must catch up with the frame's motion across the gap";
+}
+
 // --- View: recenterOnFollowFrame moves the pivot onto the followed frame. ---
 TEST(Scene3DFollow, RecenterOnFollowFrameCentersCameraOnTarget) {
   auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
@@ -206,6 +232,122 @@ TEST(Scene3DFollow, RecenterOnFollowFrameCentersCameraOnTarget) {
   EXPECT_NEAR(focal.x, 3.0f, 1e-4f) << "recenter snaps the pivot onto the followed frame's origin";
   EXPECT_NEAR(focal.y, 4.0f, 1e-4f);
   EXPECT_NEAR(focal.z, 5.0f, 1e-4f);
+}
+
+// --- View: focusing a frame's bounds in top-down fits them, not just recenters. ---
+TEST(Scene3DFollow, FocusOnFrameBoundsFitsTopDownView) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {3.0, 4.0, 0.0});
+
+  SceneViewWidget view;
+  view.setTransformBuffer(buf);
+  view.setFixedFrame("world");
+  view.setCameraModel(SceneViewWidget::CameraModel::kTopDownOrtho);
+  view.setTrackerTime(at(100));
+  // Far wider than the default ortho half-height: only a fitted scale shows all of it.
+  const pj::scene3d::AABB bounds{.min = {-50.0f, -50.0f, -1.0f}, .max = {50.0f, 50.0f, 1.0f}, .valid = true};
+  ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+
+  const pj::scene3d::CameraState state = view.camera().state();
+  EXPECT_FALSE(state.perspective);
+  EXPECT_NEAR(state.focal.x, 3.0f, 1e-3f);
+  EXPECT_NEAR(state.focal.y, 4.0f, 1e-3f);
+  EXPECT_GE(state.ortho_scale, 50.0f) << "the ortho half-height must cover the frame's bounds";
+}
+
+// A portrait view is narrower than it is tall: both cameras fit the model to its width.
+TEST(Scene3DFollow, FocusOnFrameBoundsFitsAPortraitView) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {0.0, 0.0, 0.0});
+  const pj::scene3d::AABB bounds{.min = {-50.0f, -50.0f, -1.0f}, .max = {50.0f, 50.0f, 1.0f}, .valid = true};
+  constexpr float kPortraitAspect = 320.0f / 1280.0f;
+
+  for (const auto model : {SceneViewWidget::CameraModel::kOrbit, SceneViewWidget::CameraModel::kTopDownOrtho}) {
+    SceneViewWidget view;
+    view.resize(320, 1280);
+    view.setTransformBuffer(buf);
+    view.setFixedFrame("world");
+    view.setCameraModel(model);
+    view.setTrackerTime(at(100));
+    ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+
+    const glm::mat4 view_proj = view.camera().projMatrix(kPortraitAspect) * view.camera().viewMatrix();
+    for (const float x : {-50.0f, 50.0f}) {
+      for (const float y : {-50.0f, 50.0f}) {
+        const glm::vec4 clip = view_proj * glm::vec4(x, y, 0.0f, 1.0f);
+        EXPECT_LE(std::abs(clip.x / clip.w), 1.0f) << "camera " << static_cast<int>(model) << " crops the model";
+        EXPECT_LE(std::abs(clip.y / clip.w), 1.0f) << "camera " << static_cast<int>(model) << " crops the model";
+      }
+    }
+  }
+}
+
+// A model flying above the ground stays in the top-down view with no scene extent to lift
+// the eye, and the ground under it stays inside the clip range.
+TEST(Scene3DFollow, FocusOnFrameBoundsKeepsAnAirborneModelInTopDownView) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "robot", 100, {3.0, 4.0, 100.0});
+
+  SceneViewWidget view;
+  view.setTransformBuffer(buf);
+  view.setFixedFrame("world");
+  view.setCameraModel(SceneViewWidget::CameraModel::kTopDownOrtho);
+  view.setTrackerTime(at(100));
+  const pj::scene3d::AABB bounds{.min = {-1.0f, -1.0f, -1.0f}, .max = {1.0f, 1.0f, 1.0f}, .valid = true};
+  ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+
+  const glm::mat4 view_proj = view.camera().projMatrix(1.0f) * view.camera().viewMatrix();
+  const auto ndc = [&](const glm::vec3& p) {
+    const glm::vec4 clip = view_proj * glm::vec4(p, 1.0f);
+    return glm::vec3(clip) / clip.w;
+  };
+  for (const glm::vec3& corner : {glm::vec3{2.0f, 3.0f, 101.0f}, glm::vec3{4.0f, 5.0f, 99.0f}}) {
+    const glm::vec3 p = ndc(corner);
+    EXPECT_LE(std::abs(p.x), 1.0f);
+    EXPECT_LE(std::abs(p.y), 1.0f);
+    EXPECT_LE(std::abs(p.z), 1.0f) << "the model is outside the clip range";
+  }
+  EXPECT_LE(std::abs(ndc(glm::vec3{3.0f, 4.0f, 0.0f}).z), 1.0f) << "the ground under the model is far-clipped";
+}
+
+// --- View: a new TF buffer (another log) re-seeds follow instead of jumping by the
+// difference between the two logs' origins. ---
+TEST(Scene3DFollow, NewTransformBufferReseedsFollow) {
+  auto first = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*first, "world", "robot", 100, {0.0, 0.0, 0.0});
+  auto second = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*second, "world", "robot", 100, {100.0, 0.0, 0.0});
+
+  SceneViewWidget view;
+  view.setTransformBuffer(first);
+  view.setFixedFrame("world");
+  view.setFollowFrame("robot");
+  view.setTrackerTime(at(100));  // seed on the first log
+  const glm::vec3 focal_before = view.camera().state().focal;
+
+  view.setTransformBuffer(second);
+  view.setTrackerTime(at(200));
+  const glm::vec3 focal_after = view.camera().state().focal;
+  EXPECT_NEAR(focal_after.x, focal_before.x, 1e-4f) << "switching buffers must not shift the camera";
+}
+
+// --- View: focus before the frame's path resolves uses the first time the WHOLE path
+// does, not just the frame's own edge. ---
+TEST(Scene3DFollow, FocusOnFrameBoundsWaitsForTheWholePath) {
+  auto buf = std::make_shared<TransformBuffer>(TransformBuffer::kKeepAll);
+  setEdge(*buf, "world", "odom", 200, {10.0, 0.0, 0.0});
+  setEdge(*buf, "world", "odom", 300, {10.0, 0.0, 0.0});
+  setEdge(*buf, "odom", "robot", 100, {0.0, 5.0, 0.0});
+  setEdge(*buf, "odom", "robot", 300, {0.0, 5.0, 0.0});
+
+  SceneViewWidget view;
+  view.setTransformBuffer(buf);
+  view.setFixedFrame("world");
+  view.setTrackerTime(at(0));  // before any sample
+  const pj::scene3d::AABB bounds{.min = {-1.0f, -1.0f, -1.0f}, .max = {1.0f, 1.0f, 1.0f}, .valid = true};
+  ASSERT_TRUE(view.focusOnFrameBounds("robot", bounds));
+  EXPECT_NEAR(view.camera().state().focal.x, 10.0f, 1e-3f);
+  EXPECT_NEAR(view.camera().state().focal.y, 5.0f, 1e-3f);
 }
 
 // --- Dock: the follow target round-trips through layout XML. ---
