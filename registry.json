@@ -4,7 +4,7 @@
     {
       "id": "ardupilot-bin-loader",
       "name": "Ardupilot BIN Loader",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Data loader for Ardupilot BIN files. Flight log format for Ardupilot.",
       "author": "Ricky Wu",
       "publisher": "Ricky Wu",
@@ -24,12 +24,12 @@
       "min_sdk_required": "0.34.1",
       "platforms": {
         "linux-x86_64": {
-          "url": "https://github.com/RickyWu18/plotjuggler-drone/releases/download/data_load_ardupilot/v1.2.0/ardupilot-bin-loader-1.2.0-linux-x86_64.zip",
-          "checksum": "sha256:ea044198ca23b7db5a5a6b96e126cd88302be05888b27416792c570248b59092"
+          "url": "https://github.com/RickyWu18/plotjuggler-drone/releases/download/data_load_ardupilot/v1.3.0/ardupilot-bin-loader-1.3.0-linux-x86_64.zip",
+          "checksum": "sha256:bc5f8a50e6069dcfa926fe953f20bd503c48f3d91691ae82763659054f0c23a0"
         },
         "windows-x86_64": {
-          "url": "https://github.com/RickyWu18/plotjuggler-drone/releases/download/data_load_ardupilot/v1.2.0/ardupilot-bin-loader-1.2.0-windows-x64.zip",
-          "checksum": "sha256:19718dffa24050833dc59eb49993c82fc933eb0ae6cde8430ec752d1a2e59200"
+          "url": "https://github.com/RickyWu18/plotjuggler-drone/releases/download/data_load_ardupilot/v1.3.0/ardupilot-bin-loader-1.3.0-windows-x64.zip",
+          "checksum": "sha256:c166823723b5d2a73eb019391f26d4848b646d0d7c3c8dd7541dc41fc7a0f9e7"
         }
       }
     },
@@ -229,9 +229,51 @@
       }
     },
     {
+      "id": "cansub-stream",
+      "name": "CANsub CAN interface (Contributed)",
+      "version": "0.1.2",
+      "description": "Live CAN from a CSS Electronics CANsub over its WebSocket API, decoded to signals via DBC (J1939 and NMEA 2000 by PGN). Config keys for AI agents (MCP start_stream): host, channel, nominal_bitrate, dbc, protocol (raw, j1939, nmea2000).",
+      "author": "CSS Electronics",
+      "publisher": "CSS Electronics",
+      "website": "https://www.csselectronics.com/products/can-fd-usb-interface-ethernet-cansub-2",
+      "repository": "https://github.com/CSS-Electronics/plotjuggler-cansub",
+      "license": "MIT",
+      "icon_url": "",
+      "category": "data_stream",
+      "tags": [
+        "cansub",
+        "can",
+        "can-fd",
+        "automotive",
+        "stream",
+        "realtime",
+        "community"
+      ],
+      "min_sdk_required": "0.28.0",
+      "min_plotjuggler_version": "4.2.0",
+      "platforms": {
+        "linux-arm64": {
+          "url": "https://github.com/CSS-Electronics/plotjuggler-cansub/releases/download/v0.1.2/cansub-stream-0.1.2-linux-arm64.zip",
+          "checksum": "sha256:d2720d80f42f82ef367cfbb415a4ecc7e04c17137ceeb4f21d2e6c680eda5563"
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/CSS-Electronics/plotjuggler-cansub/releases/download/v0.1.2/cansub-stream-0.1.2-linux-x86_64.zip",
+          "checksum": "sha256:fb4e21868a6ec9e9adbbb2f082d401f49682b340447a08936e4e9f0507285e09"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/CSS-Electronics/plotjuggler-cansub/releases/download/v0.1.2/cansub-stream-0.1.2-macos-arm64.zip",
+          "checksum": "sha256:d14dc00aa8fa5d87af0c57dac58d2073bdafbb0cc35be053eeb8fa03f31bd82b"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/CSS-Electronics/plotjuggler-cansub/releases/download/v0.1.2/cansub-stream-0.1.2-windows-x86_64.zip",
+          "checksum": "sha256:3195bf51d8e4f64bb33b7c0d335afbe39c7be9f573733a2d0f4a50be475131cd"
+        }
+      }
+    },
+    {
       "id": "csv-loader",
       "name": "CSV Loader",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "description": "Data loader for CSV files.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -249,24 +291,24 @@
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.12/csv-loader-1.0.12-linux-aarch64.zip",
-          "checksum": "sha256:e4fda216d1df7dbb3cf7218d0b68609a0ec8af3b1928171878ddb5373a399086"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.13/csv-loader-1.0.13-linux-aarch64.zip",
+          "checksum": "sha256:e91bc6c86a9646e7b24f41933ead74df4ff72090022857d5292a652cb8305a67"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.12/csv-loader-1.0.12-linux-x86_64.zip",
-          "checksum": "sha256:5a8e0ac37e102b223b1b3dc8d02432d9418821698ce4c9d96efe9475f0d6cf3c"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.13/csv-loader-1.0.13-linux-x86_64.zip",
+          "checksum": "sha256:0b6140ec15afc66e6eb2f68756c4018ee76ebb7639b78cd3cc2f1eb6ae298fe1"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.12/csv-loader-1.0.12-macos-arm64.zip",
-          "checksum": "sha256:6184c18f42459f968dfba38a1059307396c8e0b4574593159124509b7f22524f"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.13/csv-loader-1.0.13-macos-arm64.zip",
+          "checksum": "sha256:69be561e5477309a040264e1fc56f2a26bd8d4886a64113f6e3522a000b5d556"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.12/csv-loader-1.0.12-windows-arm64.zip",
-          "checksum": "sha256:3d49df4fc8922e2b1e4062935db0cc1ec701e870a785362d2668ed8715cb9945"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.13/csv-loader-1.0.13-windows-arm64.zip",
+          "checksum": "sha256:f1ea2c93e58d7192e60ec07f12c4691482a99cf9bb3d7e5e7814ad14fbefb2f3"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.12/csv-loader-1.0.12-windows-x64.zip",
-          "checksum": "sha256:dc375daca248ce4d8002646f8c6394d320d1cb0328ac67f52cf828bb62613e1a"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_csv/v1.0.13/csv-loader-1.0.13-windows-x64.zip",
+          "checksum": "sha256:c193dc8898e20fbc3f69f5013059188e51714d3b9cf879fa4eb5f2202c07200a"
         }
       }
     },
@@ -403,7 +445,7 @@
     {
       "id": "foxglove-bridge",
       "name": "Foxglove Bridge",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "description": "Stream live ROS data from a Foxglove WebSocket server, such as foxglove_bridge running on your robot (the same server Foxglove Studio connects to).",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -419,28 +461,28 @@
         "ros",
         "websocket"
       ],
-      "min_plotjuggler_version": "4.0.0",
+      "min_plotjuggler_version": "4.2.0",
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.0/foxglove-bridge-1.4.0-linux-aarch64.zip",
-          "checksum": "sha256:a085aa6cf31f8d9e1c85eb71684fc0fe023c8e721f975844d843aa9ac9de964c"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.1/foxglove-bridge-1.4.1-linux-aarch64.zip",
+          "checksum": "sha256:4b261f85a270d3573402c8840309f927d623ff2ebd5ba5f835b433f3f82da569"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.0/foxglove-bridge-1.4.0-linux-x86_64.zip",
-          "checksum": "sha256:5aa157e17fe148a3a54e5413881486c1663a2c8ef041a6e33e8fd1aef67873b6"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.1/foxglove-bridge-1.4.1-linux-x86_64.zip",
+          "checksum": "sha256:ad475fdb8e258870ef997d8145bfae1f9b5a5012d25d9cb7b47516983bd0ead5"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.0/foxglove-bridge-1.4.0-macos-arm64.zip",
-          "checksum": "sha256:764614ed2efb7e6e0c1dd705da2d59615f91c16a2b12c7d857159d2126b7d129"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.1/foxglove-bridge-1.4.1-macos-arm64.zip",
+          "checksum": "sha256:3de19eddf316990501df1341ef89e0cd1408e63d6f5072522c2ba1a803ed5ed6"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.0/foxglove-bridge-1.4.0-windows-arm64.zip",
-          "checksum": "sha256:e42dcbddb9eb2198f516673f91dbc0ef5f7a80691b2dd1c27e92250031291bf8"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.1/foxglove-bridge-1.4.1-windows-arm64.zip",
+          "checksum": "sha256:0d7994ab5b0eaca89e79fe13fea9a60d705c9a5c81ea0c163b6b3b944f5126ec"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.0/foxglove-bridge-1.4.0-windows-x64.zip",
-          "checksum": "sha256:3fcd9a274332d769da002f4cd7591178cf4d9037885e46ba0c73b9fa8f62e84d"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_foxglove_bridge/v1.4.1/foxglove-bridge-1.4.1-windows-x64.zip",
+          "checksum": "sha256:928e65fcbb9705b4408a59b3c353db08453204338c4a292ef1e3bb00824155b0"
         }
       }
     },
@@ -758,7 +800,7 @@
     {
       "id": "mf4-loader",
       "name": "MF4/MDF Loader",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Data loader for ASAM MDF / MF4 measurement files (automotive, CAN/LIN bus logging).",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -780,24 +822,24 @@
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.0/mf4-loader-0.2.0-linux-aarch64.zip",
-          "checksum": "sha256:1d7dd103944817d545df4a8864dc6a33811597eca4ceff135d71549cc196c9ff"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.1/mf4-loader-0.2.1-linux-aarch64.zip",
+          "checksum": "sha256:42748ff31f4a12678540db1e9893d67e869195312d5cedfc2d23a76972b73733"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.0/mf4-loader-0.2.0-linux-x86_64.zip",
-          "checksum": "sha256:211e34cf401af17a30203e266981e8d85d07f56a3ee43dd607438f8405482239"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.1/mf4-loader-0.2.1-linux-x86_64.zip",
+          "checksum": "sha256:4e524cf749f45ca34a9503189b32ba0bdc0339460bfe772c073d08c4ebafcbe1"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.0/mf4-loader-0.2.0-macos-arm64.zip",
-          "checksum": "sha256:856d8822ba06c32958712465dd3262f6c923fd13e467b322d7171e02a8e2ca5e"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.1/mf4-loader-0.2.1-macos-arm64.zip",
+          "checksum": "sha256:af1d058511449c0ca96695d09e33bcdda069beb88a11a4ddbdba383a2e0c1842"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.0/mf4-loader-0.2.0-windows-arm64.zip",
-          "checksum": "sha256:39d96e61b889cd974b3007864f4296dec88e8e8b433864650082520553ab6f28"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.1/mf4-loader-0.2.1-windows-arm64.zip",
+          "checksum": "sha256:6d067c9ecca2ecf2478c18fc47255ce8b8c9e085e26709df0e8d0c917a500765"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.0/mf4-loader-0.2.0-windows-x64.zip",
-          "checksum": "sha256:33f6545c21305be6878fca9045308309771d817c4d0c355fa5a73959b782805d"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_load_mf4/v0.2.1/mf4-loader-0.2.1-windows-x64.zip",
+          "checksum": "sha256:579c19e050ec64b0b04ff5d05cc22eecff3a1d124e7880ef5715a0c88bc1acf5"
         }
       }
     },
@@ -1023,7 +1065,7 @@
     {
       "id": "plotjuggler-bridge",
       "name": "PlotJuggler Bridge",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "description": "Connect to PlotJuggler Bridge server for generic data streaming over WebSocket.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1038,28 +1080,28 @@
         "websocket",
         "realtime"
       ],
-      "min_plotjuggler_version": "4.0.0",
+      "min_plotjuggler_version": "4.2.0",
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.1/plotjuggler-bridge-1.2.1-linux-aarch64.zip",
-          "checksum": "sha256:57077bf850b912cbde02bbdfd90038c6426b772ecc07cf82e1de7608122ed9c7"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.2/plotjuggler-bridge-1.2.2-linux-aarch64.zip",
+          "checksum": "sha256:29f3251b4a25f25e5370083ecca7919788414ffb66d3f224dcdfc51f3ef83f25"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.1/plotjuggler-bridge-1.2.1-linux-x86_64.zip",
-          "checksum": "sha256:79ad10547ab97a15c75b24bb8a97083d262844a4b8603e31931ab1180906b596"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.2/plotjuggler-bridge-1.2.2-linux-x86_64.zip",
+          "checksum": "sha256:a426c1b89472fb64685c407f8a1033e2c3789791efa5a14a6fdda16a500c1d55"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.1/plotjuggler-bridge-1.2.1-macos-arm64.zip",
-          "checksum": "sha256:31b35e6c079a22afeaaad49b08b869528be6eb57422284e89607ef56c19b00b7"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.2/plotjuggler-bridge-1.2.2-macos-arm64.zip",
+          "checksum": "sha256:1769eaffa1b2aea288aa95d98558139326b836ce988c62a6ce28ea12aa076885"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.1/plotjuggler-bridge-1.2.1-windows-arm64.zip",
-          "checksum": "sha256:c9799cd3a908c03562164a28daa2989c12f2164b587c8af697a2fb437b5a60d3"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.2/plotjuggler-bridge-1.2.2-windows-arm64.zip",
+          "checksum": "sha256:f880736fbee277e4e8e407218870a817ee963ba519ba28c3c6b946a8e0f7af1e"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.1/plotjuggler-bridge-1.2.1-windows-x64.zip",
-          "checksum": "sha256:9674e6e358eb0867d9e46df0f43f3820e8d2322b55bae326a5867dccfd267727"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_pj_bridge/v1.2.2/plotjuggler-bridge-1.2.2-windows-x64.zip",
+          "checksum": "sha256:70bfa00eaff815e5f7ba151584a09afe78bccdf7f8d4de9b69f9466377ae28a2"
         }
       }
     },
@@ -1206,7 +1248,7 @@
     {
       "id": "ros-parser",
       "name": "ROS CDR Parser",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "description": "Decodes ROS 1 and ROS 2 messages, with definitions in .msg or IDL form, into plottable fields. Common sensor and visualization messages (images, point clouds, occupancy grids, grid maps, TF, markers, and yolo_msgs detections as image annotations) are shown in the 2D image and 3D scene views.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1230,24 +1272,24 @@
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.0/ros-parser-1.5.0-linux-aarch64.zip",
-          "checksum": "sha256:9b2ac3195e47d0bf6320e49ad3b595ac59684c4b0717c932239c8fdfaf5a166e"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.1/ros-parser-1.5.1-linux-aarch64.zip",
+          "checksum": "sha256:bc30f7cd9ef7637fd427d5155c5b44f71d66de0b367a50bf59dfe1a28d3399c2"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.0/ros-parser-1.5.0-linux-x86_64.zip",
-          "checksum": "sha256:18294ff2ac6eb6bbabee3316e0fd3a6962c8c56119b7fd29849a3bd3e1b12c79"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.1/ros-parser-1.5.1-linux-x86_64.zip",
+          "checksum": "sha256:8ce6ed6f0724fa89cc9f3c16076808599beb554e73eb6c3a32fa308e39eafc5d"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.0/ros-parser-1.5.0-macos-arm64.zip",
-          "checksum": "sha256:36170706ee50908518e9f5657d4a39d292e364349f08a39dfde7b11e952f82ea"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.1/ros-parser-1.5.1-macos-arm64.zip",
+          "checksum": "sha256:0c5fa582f3cff74f49ef8458be09905a66c29fe0dcc5cce256ded5e89c551267"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.0/ros-parser-1.5.0-windows-arm64.zip",
-          "checksum": "sha256:f6019342eb664d1728baaae46a9450b1d406cc60cd24d12bd52523c7b89c5499"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.1/ros-parser-1.5.1-windows-arm64.zip",
+          "checksum": "sha256:f7545d5f72ed5f49c7d060ed751abb2c8a665c373048bfeb8b3d2e12557218d4"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.0/ros-parser-1.5.0-windows-x64.zip",
-          "checksum": "sha256:44c095c2bbcdc1de680e4d6ce72109e61c3fcbe6a5f865b1672c77db029fda09"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/parser_ros/v1.5.1/ros-parser-1.5.1-windows-x64.zip",
+          "checksum": "sha256:786dd4ae204fee4a33d4d5c79b4192a46d345993769f05f3036d5799672c257f"
         }
       }
     },
@@ -1448,7 +1490,7 @@
     {
       "id": "toolbox-assistant-agent",
       "name": "Assistant Agent",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "description": "We suggest using PlotJuggler's MCP server from Claude Code or Codex instead (github.com/PlotJuggler/plotjuggler-agent). A chat assistant inside PlotJuggler: ask about your topics, signals and objects (point clouds, images, scene entities), get their statistics, ask how to do something in PlotJuggler, and have it create its own derived series and objects, markers, plot tabs and 2D/3D scene views. It uses the Claude Code or Codex command-line tool already installed and signed in on your machine; the plugin stores no API keys. Linux, macOS and Windows.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1468,31 +1510,31 @@
       "min_sdk_required": "0.40.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.3/toolbox-assistant-agent-0.5.3-linux-aarch64.zip",
-          "checksum": "sha256:e24ce05027c0fe1ce8a9b76ea508cc8b051605908e01372a565ccdd80a4d21d8"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.4/toolbox-assistant-agent-0.5.4-linux-aarch64.zip",
+          "checksum": "sha256:66e078447cdd02dd131115a681170d7c4743d18605134acdee5ca49bb14d2213"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.3/toolbox-assistant-agent-0.5.3-linux-x86_64.zip",
-          "checksum": "sha256:177463574b1765a820b43500537bb68ddd7af2111ec13dd25f2fcdd6980fed92"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.4/toolbox-assistant-agent-0.5.4-linux-x86_64.zip",
+          "checksum": "sha256:7762e804be3932720e9b53040b3794d23764f21c7b23a6819ba1b39e9a38cf8b"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.3/toolbox-assistant-agent-0.5.3-macos-arm64.zip",
-          "checksum": "sha256:a68008c7ca59064c2d8b25befd3dd8fa7e99bfac711040c51688e3c9be7b7ae4"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.4/toolbox-assistant-agent-0.5.4-macos-arm64.zip",
+          "checksum": "sha256:efb6c6e975c67e4418e8878f066bbb478a78f0ac22b7fb0aa1c641528917bfd1"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.3/toolbox-assistant-agent-0.5.3-windows-arm64.zip",
-          "checksum": "sha256:6cfd274d7beeefcade2e0a4e59421d4d84d4e478339f251cc55be298ed019357"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.4/toolbox-assistant-agent-0.5.4-windows-arm64.zip",
+          "checksum": "sha256:ebd3954292a4f7921f6702d2793da0ba7a47fa1d3df6d90469f700a9649ed213"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.3/toolbox-assistant-agent-0.5.3-windows-x64.zip",
-          "checksum": "sha256:97dd65ccc09b1aacd0c30205f3904c8250e5d814720e503f0d4dd828e074dde2"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_assistant_agent/v0.5.4/toolbox-assistant-agent-0.5.4-windows-x64.zip",
+          "checksum": "sha256:5b97e436b4c19feebd17ddd5c80602fe303805dbcd65f14440c8a74e7bcb5e54"
         }
       }
     },
     {
       "id": "toolbox-data-exporter",
       "name": "CSV/Parquet Exporter",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Export selected time series to CSV or Parquet files.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1511,24 +1553,24 @@
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.0/toolbox-data-exporter-1.0.0-linux-aarch64.zip",
-          "checksum": "sha256:abb17d9ce66668a9fc647603d3e94d9df947b4d843bfbef42191ea93f5affcb0"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.1/toolbox-data-exporter-1.0.1-linux-aarch64.zip",
+          "checksum": "sha256:250c56b79752a79a07afcb5215ee0d0d8117b6dedb39c2bd943baf5c36c296c4"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.0/toolbox-data-exporter-1.0.0-linux-x86_64.zip",
-          "checksum": "sha256:2b1c1dfd0bb9c95b5a985c4f7fbd05dd44dd2a2e7f97dd6e2b4166a2b8c5f141"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.1/toolbox-data-exporter-1.0.1-linux-x86_64.zip",
+          "checksum": "sha256:eb13007c1fbdef898f503f9c0ac35a45e4a38a037e4922dda2c1086cfaf6bcab"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.0/toolbox-data-exporter-1.0.0-macos-arm64.zip",
-          "checksum": "sha256:c85a5bbed80d0ef298266cc403f9ab10667a6442f8078575ba09e70813c510f0"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.1/toolbox-data-exporter-1.0.1-macos-arm64.zip",
+          "checksum": "sha256:bafddb7d5f1424263a871e3d46fc896a4efd068142d575a388b60a91eae8944e"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.0/toolbox-data-exporter-1.0.0-windows-arm64.zip",
-          "checksum": "sha256:4d8ccddc6d20cae195a852ac036208b578c63eaf440385775435601e0763f750"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.1/toolbox-data-exporter-1.0.1-windows-arm64.zip",
+          "checksum": "sha256:1b48d9f6e25c8e079c9f7ede07b152121fb69fc0d6ad12a495adfd6c6700a792"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.0/toolbox-data-exporter-1.0.0-windows-x64.zip",
-          "checksum": "sha256:7e606ef565353bf59f72d2bad9b5ceb7091ac5ec4d9a22f12a584ad0f70e9ac5"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_data_exporter/v1.0.1/toolbox-data-exporter-1.0.1-windows-x64.zip",
+          "checksum": "sha256:52240a4f44867bfd3ee9076083571c2476ee3d05d0bd587852b972546f45fce2"
         }
       }
     },
@@ -1660,7 +1702,7 @@
     {
       "id": "toolbox-quaternion",
       "name": "Quaternion to RPY",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "description": "Converts quaternion (x, y, z, w) time series into Roll, Pitch, Yaw angles with optional unwrapping and degree/radian output.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1679,31 +1721,31 @@
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.0.2/toolbox-quaternion-1.0.2-linux-aarch64.zip",
-          "checksum": "sha256:18b34ba739a1954663e8d189cf3ebae8548d28abdf0bcff143c4d0f49cd7e3c9"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.1.0/toolbox-quaternion-1.1.0-linux-aarch64.zip",
+          "checksum": "sha256:e701312d4f942999c9ce186f98656d4c7e4947ce5dbe880670319c3faf844299"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.0.2/toolbox-quaternion-1.0.2-linux-x86_64.zip",
-          "checksum": "sha256:ead84b3988a6ad68306d9574770144eb627212103badd585ad04adf281bbb2ba"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.1.0/toolbox-quaternion-1.1.0-linux-x86_64.zip",
+          "checksum": "sha256:7e19b0f9f50e49fd0a5ea2060867637abae78757130afe83a1e9576b06248f6f"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.0.2/toolbox-quaternion-1.0.2-macos-arm64.zip",
-          "checksum": "sha256:88b8e0483e0929e4add276bc712acc3d6f01a93ebe45f2e285c9c6eb505e9590"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.1.0/toolbox-quaternion-1.1.0-macos-arm64.zip",
+          "checksum": "sha256:675ee5213b20798950dc181a68d2f0443437ecc44b6a9451e20f678dc7ffd77f"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.0.2/toolbox-quaternion-1.0.2-windows-arm64.zip",
-          "checksum": "sha256:12a2067c4ed88d5c618af0a4460f836228259366c4c60697a9203fb5aa2f92e2"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.1.0/toolbox-quaternion-1.1.0-windows-arm64.zip",
+          "checksum": "sha256:2887338c9c6288ebf60e46393152d76d6181a1984084415303209eae504e154d"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.0.2/toolbox-quaternion-1.0.2-windows-x64.zip",
-          "checksum": "sha256:f6e73ed6f0bee6e946d722a87ddf46da1faf037681f10ffeb46c54f9b8a1c548"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_quaternion/v1.1.0/toolbox-quaternion-1.1.0-windows-x64.zip",
+          "checksum": "sha256:9a2275080067cff23cd7807877a2c8bb871358ea8f1f8db7548fccdfbdcac4f1"
         }
       }
     },
     {
       "id": "toolbox-transform-editor",
       "name": "Transform Editor",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "description": "Create derived time series and 2D/3D objects from series and object topics with Luau or Python functions: drop the inputs, write the function, preview the result and create it. The successor of the Custom Series editor of PJ3.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1728,31 +1770,31 @@
       "entry_point": "Custom Topics panel → + (Add custom topic)",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.1/toolbox-transform-editor-1.3.1-linux-aarch64.zip",
-          "checksum": "sha256:a52c017173f7d034cc710fab61818cd0983cbae1671e189f92063a90bc6204ec"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.2/toolbox-transform-editor-1.3.2-linux-aarch64.zip",
+          "checksum": "sha256:15191a32f2732d8fad3dfadb9b42150d291c0126e6ff08aaee00db034aeacc24"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.1/toolbox-transform-editor-1.3.1-linux-x86_64.zip",
-          "checksum": "sha256:381de88a7512a69e40b3af51ebc7693ee94abf5e665b571320a4b10922b41ca0"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.2/toolbox-transform-editor-1.3.2-linux-x86_64.zip",
+          "checksum": "sha256:1cf5e9cc348529d70a28a295a3a6f9ca0800d41aa9a3de04188942745316b569"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.1/toolbox-transform-editor-1.3.1-macos-arm64.zip",
-          "checksum": "sha256:bf55614c2f88d6b895fccc37819de1995f6c728f5edfc8843c4e03076e01cc98"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.2/toolbox-transform-editor-1.3.2-macos-arm64.zip",
+          "checksum": "sha256:ad23348e9a6c1e1dd328114a89bd8efbe41992a55fa8ec829a29d6da610e3ef4"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.1/toolbox-transform-editor-1.3.1-windows-arm64.zip",
-          "checksum": "sha256:2ae8708d4c5664529f4fd36b26181124f138bd620de748f89269d78cdd52b526"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.2/toolbox-transform-editor-1.3.2-windows-arm64.zip",
+          "checksum": "sha256:5594117ac8c1e12e7526a4aa33a781e8d2d06103cad1316fdd824a607558cee7"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.1/toolbox-transform-editor-1.3.1-windows-x64.zip",
-          "checksum": "sha256:28eb509a23f453ebcf37a06a04f5e25cc7c6355aee286527b9c52d819a002454"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/toolbox_transform_editor/v1.3.2/toolbox-transform-editor-1.3.2-windows-x64.zip",
+          "checksum": "sha256:2b53199e0a826e6718f7bb3dd91dc5437f94a64a0c0fc216ab2391700857765b"
         }
       }
     },
     {
       "id": "udp-server",
       "name": "UDP Server",
-      "version": "0.9.3",
+      "version": "0.9.4",
       "description": "Real-time data streaming via UDP. Supports unicast and multicast IPv4/IPv6.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1768,28 +1810,28 @@
         "network",
         "multicast"
       ],
-      "min_plotjuggler_version": "4.0.0",
+      "min_plotjuggler_version": "4.2.0",
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.3/udp-server-0.9.3-linux-aarch64.zip",
-          "checksum": "sha256:57e3c9bed4acf8b435015068ea2f9f4fb5b87af4ecd6b2254f00fbf53688c94f"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.4/udp-server-0.9.4-linux-aarch64.zip",
+          "checksum": "sha256:c93e455aeae26f5783dd44e25341df230f6de0300cea0e13c42dafb364c3892c"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.3/udp-server-0.9.3-linux-x86_64.zip",
-          "checksum": "sha256:55b4cfc03c72d8fa89fd95b1f01da7e14263a418dc13a783b252ad82a86cb547"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.4/udp-server-0.9.4-linux-x86_64.zip",
+          "checksum": "sha256:90507d958eb81a1f50508ad9a03dcf71550a4dd6e1e24c04d2951b43a3a27965"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.3/udp-server-0.9.3-macos-arm64.zip",
-          "checksum": "sha256:038a5bb5f88b8cb031621ad5c5596347fc53b2cf157435e31ad995abfe1230e0"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.4/udp-server-0.9.4-macos-arm64.zip",
+          "checksum": "sha256:3152ea766d30c401a04ebebada635d6d2a45f4ccf650f685cdda9f97aa5fa132"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.3/udp-server-0.9.3-windows-arm64.zip",
-          "checksum": "sha256:7231ad233024e0fa5ce283be2c80fb698ea38899cd632ce0ef34935d9d1161dd"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.4/udp-server-0.9.4-windows-arm64.zip",
+          "checksum": "sha256:26c61d0cf9e32cd7c81e345d766a294d54e92547eab220b21c922ed6263afa43"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.3/udp-server-0.9.3-windows-x64.zip",
-          "checksum": "sha256:07d876eaa9cd3ae2d2da1d38a179b295e9dcf5bf140213250b07a508f077112a"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_udp/v0.9.4/udp-server-0.9.4-windows-x64.zip",
+          "checksum": "sha256:b7c58be69cdba8b4a88a8808b19d883ec7e1ccdd8415373ad219216e70258283"
         }
       }
     },
@@ -1886,7 +1928,7 @@
     {
       "id": "webrtc-client",
       "name": "WebRTC Video Client",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "description": "Watch live H.264 camera video from a WebRTC (WHEP) server such as mediamtx, go2rtc, LiveKit or Cloudflare Stream, next to your plots. Each camera reconnects on its own, and the cameras on a mediamtx server can be discovered automatically.",
       "author": "PlotJuggler Team",
       "publisher": "PlotJuggler",
@@ -1906,28 +1948,28 @@
         "realtime",
         "libdatachannel"
       ],
-      "min_plotjuggler_version": "4.0.0",
+      "min_plotjuggler_version": "4.2.0",
       "min_sdk_required": "0.28.0",
       "platforms": {
         "linux-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.5/webrtc-client-1.0.5-linux-aarch64.zip",
-          "checksum": "sha256:3f117496e9048b878b325bcbc905eaf3caa44a0d109164c68168b613b9717e1f"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.6/webrtc-client-1.0.6-linux-aarch64.zip",
+          "checksum": "sha256:5bf43f7381a296701eddd5f4de9e7a95e9c03f3572e241fb433c1567d66c0028"
         },
         "linux-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.5/webrtc-client-1.0.5-linux-x86_64.zip",
-          "checksum": "sha256:d5d34ab5765be183c1c95329553a65d6ac2aed223fcb2325ea7acee94e78e3c3"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.6/webrtc-client-1.0.6-linux-x86_64.zip",
+          "checksum": "sha256:35af0519a7363621d7e13e1791d7252d43d9ff1ac0c9412c5c48f1cf4a86cee9"
         },
         "macos-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.5/webrtc-client-1.0.5-macos-arm64.zip",
-          "checksum": "sha256:a89ac109f4561f684561aea5c202d4868ee3834d590aa5edb96a1b2f72f6723c"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.6/webrtc-client-1.0.6-macos-arm64.zip",
+          "checksum": "sha256:4a86ca34b9278c01675ba80e2ee74dd58f6e34eb45457c1a602c74954cc795b9"
         },
         "windows-arm64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.5/webrtc-client-1.0.5-windows-arm64.zip",
-          "checksum": "sha256:affd13165a8e04f02c56f5564454fd4718ce235beda7e17eb6e22d682533047d"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.6/webrtc-client-1.0.6-windows-arm64.zip",
+          "checksum": "sha256:e8b861d5649d65dd2c324b0699a170780cc4f03fde517f5647c25a1b44c2c388"
         },
         "windows-x86_64": {
-          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.5/webrtc-client-1.0.5-windows-x64.zip",
-          "checksum": "sha256:b7936cf726e99119b63cd02a2211bb23cb8849b61c42079925b0fd7197127893"
+          "url": "https://github.com/PlotJuggler/pj-official-plugins/releases/download/data_stream_webrtc/v1.0.6/webrtc-client-1.0.6-windows-x64.zip",
+          "checksum": "sha256:ca5e97b2e583eefa6b2d3a698d19269655653e4c64960beab6a002ab0fa535d1"
         }
       }
     },
